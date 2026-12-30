@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>Stress-Testing Reasoning Models on PhD-Level Physics Authoring &amp; Blind Solving</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts (with offline system fallbacks) */
+      --font-headline: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-label: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Semantic tokens */
+      --positive: #1f6b4a;
+      --positive-bg: #e7f3ec;
+      --warning: #8a5600;
+      --warning-bg: #fdf2dc;
+      --error-bg: #fbeaea;
+      --neutral-bg: #ece9e0;
+      --tag-gold-bg: #f5e6c4;
+      --slate-tint: color-mix(in srgb, var(--secondary) 10%, var(--surface-container-low));
+      --border-muted: #c8c4b8;
+
+      /* Focus ring */
+      --focus: #1f4e5f;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.15rem, 1.35rem + 3.2vw, 3.65rem);
+      --headline-size: clamp(1.55rem, 1.15rem + 1.6vw, 2.2rem);
+      --subhead-size: clamp(1.125rem, 1rem + 0.45vw, 1.35rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.09375rem);
+      --label-size: clamp(0.72rem, 0.7rem + 0.12vw, 0.78rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+    }
+
+    .prose-col {
+      max-width: 68ch;
+    }
+
+    /* Dossier Bar */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm) var(--space-md);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      letter-spacing: 0.06em;
+    }
+
+    /* Typography */
+    h1.title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.07;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+      max-width: 24ch;
+    }
+
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      line-height: 1.45;
+      color: var(--secondary);
+      margin: 0 0 var(--space-lg) 0;
+      max-width: 64ch;
+    }
+
+    h2.section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    h3.subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.015em;
+      line-height: 1.22;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    p {
+      margin: 0 0 var(--space-md) 0;
+    }
+
+    .report-section {
+      margin-top: var(--space-2xl);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: var(--space-lg) 0;
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .figure-card .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    .figure-card .value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      line-height: 1.08;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+    }
+
+    .figure-card .caption {
+      font-size: 0.875rem;
+      line-height: 1.45;
+      color: var(--on-surface-variant);
+    }
+
+    /* Epistemic Aside Box */
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+      margin: var(--space-lg) 0;
+    }
+
+    .aside-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Tags & Status Badges */
+    .status-badge {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.16rem 0.45rem;
+      border-radius: var(--rounded);
+      white-space: nowrap;
+    }
+    .status-verified { background: var(--positive-bg); color: var(--positive); }
+    .status-warning { background: var(--warning-bg); color: var(--warning); }
+    .status-error { background: var(--error-bg); color: var(--error); }
+    .status-unevaluated { background: var(--neutral-bg); color: var(--on-surface-variant); }
+    .status-gold { background: var(--tag-gold-bg); color: var(--tertiary); }
+
+    /* Interactive Controls */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--card-border);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    button.tab-btn {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.85rem;
+      min-height: 40px;
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--border-muted);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    button.tab-btn:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    button.tab-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Two-column editorial grid */
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+      margin: var(--space-lg) 0;
+    }
+
+    .split-layout-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+      margin: var(--space-lg) 0;
+    }
+
+    /* Chart Figure Wrapper */
+    .chart-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin: var(--space-lg) 0;
+    }
+
+    .chart-header {
+      margin-bottom: var(--space-md);
+    }
+
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.2rem;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin: 0 0 0.2rem 0;
+    }
+
+    .chart-subtitle {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .chart-viewport {
+      width: 100%;
+      min-height: 280px;
+    }
+
+    .chart-source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-sm);
+      padding-top: var(--space-xs);
+      border-top: var(--card-border);
+    }
+
+    /* Inline SVG styling */
+    svg.native-chart {
+      width: 100%;
+      height: auto;
+      display: block;
+      font-family: var(--font-label);
+    }
+
+    .svg-label {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+    }
+
+    .svg-label-strong {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 600;
+      fill: var(--on-surface);
+    }
+
+    .svg-axis-line {
+      stroke: var(--outline);
+      stroke-width: 1.2;
+    }
+
+    .svg-gridline {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      stroke-dasharray: 3 3;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      margin: var(--space-lg) 0;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    table.data-table thead th {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      text-align: left;
+      padding: 0.75rem 0.9rem;
+      border-bottom: var(--section-rule);
+      background: var(--surface-container-low);
+    }
+
+    table.data-table thead th.num,
+    table.data-table tbody td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.data-table tbody td {
+      padding: 0.7rem 0.9rem;
+      border-bottom: var(--card-border);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tbody tr:hover {
+      background: var(--background);
+    }
+
+    /* Interactive Pipeline Stage Cards */
+    .stage-selector {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .stage-btn {
+      text-align: left;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      min-height: 44px;
+    }
+
+    .stage-btn:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    .stage-btn.active {
+      background: var(--slate-tint);
+      border-color: var(--secondary);
+      box-shadow: inset 0 3px 0 var(--secondary);
+    }
+
+    .stage-btn .stage-idx {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--secondary);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .stage-btn .stage-name {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--on-surface);
+      display: block;
+      line-height: 1.2;
+    }
+
+    .stage-detail-panel {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .meta-kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      padding: var(--space-md) 0;
+      border-top: var(--card-border);
+      border-bottom: var(--card-border);
+      margin: var(--space-md) 0;
+    }
+
+    .meta-kv .kv-label {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: 0.2rem;
+    }
+
+    .meta-kv .kv-val {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--on-surface);
+    }
+
+    /* Failure Mode Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: var(--space-lg) 0;
+    }
+
+    .mode-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .mode-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .formula-box {
+      font-family: var(--font-label);
+      font-size: 0.82rem;
+      background: var(--surface-container);
+      border-left: 3px solid var(--secondary);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      color: var(--on-surface);
+      overflow-x: auto;
+    }
+
+    /* Escalation Simulator */
+    .escalation-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .lever-btn {
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--border-muted);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+
+    .lever-btn.active {
+      background: var(--primary-container);
+      border-color: var(--outline);
+      color: var(--on-primary-container);
+    }
+
+    /* Domain Insights Grid */
+    .domain-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .domain-card.highlighted {
+      border-color: var(--secondary);
+      box-shadow: inset 0 3px 0 var(--secondary);
+    }
+
+    .domain-list {
+      margin: var(--space-sm) 0 0 0;
+      padding-left: 1.15rem;
+    }
+
+    .domain-list li {
+      margin-bottom: 0.45rem;
+      font-size: 0.93rem;
+    }
+
+    /* Legend strip */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    details.method-drawer {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    details.method-drawer summary {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      cursor: pointer;
+      padding: 0.25rem 0;
+    }
+
+    details.method-drawer .drawer-body {
+      margin-top: var(--space-sm);
+      font-size: 0.92rem;
+    }
+
+    .sources-footer {
+      margin-top: var(--space-2xl);
+      padding-top: var(--space-lg);
+      border-top: var(--section-rule);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .sources-footer ul {
+      padding-left: 1.15rem;
+      margin: var(--space-sm) 0 0 0;
+    }
+
+    .sources-footer li {
+      margin-bottom: 0.35rem;
+    }
+
+    @media (max-width: 860px) {
+      .split-layout,
+      .split-layout-equal,
+      .stage-selector,
+      .escalation-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+      }
+      .chart-card,
+      .figure-card,
+      .mode-card,
+      .domain-card {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <!-- HEADER / MASTHEAD -->
+    <header>
+      <div class="dossier-bar">
+        <span class="dossier-pill">Technical Research Report</span>
+        <span class="dossier-meta">PhD-Level Physics Reasoning &amp; Verification</span>
+        <span class="dossier-meta">Evidence Cutoff: Dec 2026</span>
+      </div>
+      <h1 class="title">Stress-Testing Reasoning Models on PhD-Level Physics Authoring &amp; Blind Solving</h1>
+      <p class="standfirst">
+        Frontier language models rarely fail research physics because of algebra. They collapse at premise formulation, branch selection, and assumption tracking—yet benchmark scores remain easily distorted unless authoring pipelines enforce independent representation oracles and blind shortcut screens.
+      </p>
+    </header>
+
+    <!-- KEY METRICS -->
+    <section aria-label="Headline benchmark and stress-test metrics">
+      <div class="kpi-grid">
+        <div class="figure-card">
+          <div class="kicker">CritPt Peak Avg Accuracy</div>
+          <div class="value">12.6%</div>
+          <div class="caption">GPT-5 (high, code &amp; web) across 71 composite research challenges; drops to 10.0% under ≥4/5 consistency.</div>
+        </div>
+        <div class="figure-card">
+          <div class="kicker">CMT-Benchmark Initial Audit</div>
+          <div class="value">60.0%</div>
+          <div class="caption">Share of initial 50 condensed-matter problems with scoring or assumption defects (Epoch AI Flawed threshold: ≥20%).</div>
+        </div>
+        <div class="figure-card">
+          <div class="kicker">PACE Strict Error Recurrence</div>
+          <div class="value">56.4%</div>
+          <div class="caption">Rate at which the exact reasoning error recurs on atomic-physics probes; 66.6–71.2% are formulation/concept errors.</div>
+        </div>
+        <div class="figure-card">
+          <div class="kicker">Blind-Solver Gate (G4) Target</div>
+          <div class="value">0.0%</div>
+          <div class="caption">Required pass ceiling for two weak/medium blind probes within 1e-2 relative error across 3 steps before frontier escalation.</div>
+        </div>
+      </div>
+
+      <div class="aside-box prose-col">
+        <div class="aside-title">Epistemic Scope &amp; Provenance Standard</div>
+        <p style="margin-bottom: 0;">
+          Every metric in this report traces directly to published 2025–2026 physics benchmarks, independent benchmark audits, or documented curation-gate logs. Where cross-stage metrics, internal token-truncation rates, or downstream frontier-probe pass rates have not been executed or recorded in the source record, they are explicitly labeled <strong>Unevaluated</strong> or <strong>Not Known</strong> rather than extrapolated.
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 01: BENCHMARK BASELINES -->
+    <section class="report-section" id="sec-baselines">
+      <div class="dossier-bar">
+        <span class="index-num">01</span>
+        <span class="dossier-meta">Benchmark Baselines &amp; Audit Evidence</span>
+      </div>
+      <h2 class="section-title">Frontier models plateau near 10–35% on research physics, and consistency cuts scores further</h2>
+      <div class="prose-col">
+        <p>
+          Standardized physics evaluations reveal a sharp cliff between textbook problem solving and authentic research workflows. On <strong>CritPt</strong>—71 unpublished, guess-resistant research challenges decomposed into 190 modular checkpoints across 11 physics subfields—even tool-augmented frontier reasoning systems average at most 12.6% challenge accuracy. When evaluated under a strict reliability criterion requiring at least four correct solutions out of five independent rollouts, every reasoning model except tool-assisted GPT-5 collapses to 0.0% at the full-challenge level.
+        </p>
+        <p>
+          A similar ceiling holds in end-to-end agentic physics. Across 56 tasks in <strong>FrontierPhysics</strong> (authored by 42 physicists across nine theoretical, computational, and experimental domains), no configuration across 22 models passes more than 46 of 168 rollouts, with top frontier agents reaching roughly 33–35%. Trajectory inspections indicate that failures stem primarily from insufficiently rigorous reasoning and weak physical intuition rather than gaps in memorized physics facts or code execution errors.
+        </p>
+      </div>
+
+      <!-- INTERACTIVE SVG CHART 1: CritPt Model Comparison -->
+      <div class="chart-card">
+        <div class="control-bar">
+          <div class="chart-header" style="margin-bottom: 0;">
+            <h3 class="chart-title">CritPt Frontier Model Accuracy vs. Consistency Collapse</h3>
+            <p class="chart-subtitle">Average accuracy (%) vs. consistently solved rate (≥4/5 runs, %) across 12 evaluated models</p>
+          </div>
+          <div class="btn-group" role="group" aria-label="CritPt evaluation granularity">
+            <button type="button" class="tab-btn active" id="btn-critpt-challenge" onclick="setCritPtMode('challenge')">Full Challenges (71)</button>
+            <button type="button" class="tab-btn" id="btn-critpt-cp-wo" onclick="setCritPtMode('cp_wo')">Checkpoints w/o Expert Answer (190)</button>
+            <button type="button" class="tab-btn" id="btn-critpt-cp-w" onclick="setCritPtMode('cp_w')">Checkpoints w/ Expert Answer (190)</button>
+          </div>
+        </div>
+        <div class="legend-row">
+          <span class="legend-item"><span class="swatch" style="background: var(--data-1);"></span> Average Accuracy (%)</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--data-2);"></span> Consistently Solved ≥4/5 Runs (%)</span>
+        </div>
+        <div class="chart-viewport" id="critpt-chart-wrap" style="min-height: 360px;">
+          <svg id="critpt-svg" class="native-chart" viewBox="0 0 820 380" role="img" aria-label="CritPt benchmark accuracy and consistency chart"></svg>
+        </div>
+        <div class="chart-source">
+          Source: CritPt Table 2 &amp; Figure 6 evaluation across 71 challenges and 190 checkpoints. Base GPT-5 (high) solves 3/70 evaluated challenges consistently (4.3%); all non-GPT-5 reasoning models drop to 0.0% consistent challenge accuracy.
+        </div>
+      </div>
+
+      <!-- BENCHMARK COMPARISON TABLE -->
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Benchmark</th>
+              <th>Scope &amp; Subfields</th>
+              <th>Verification Mechanism</th>
+              <th class="num">Reported Baseline</th>
+              <th>Audit / Defect Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>CritPt</strong></td>
+              <td>71 challenges, 190 checkpoints across 11 areas (35.2% Condensed Matter, 23.9% QIST, 19.7% AMO)</td>
+              <td>Non-universal symbolic/numeric values + Python test functions; multi-turn checkpoints</td>
+              <td class="num">12.6% avg / 10.0% consistent (GPT-5 high+tools)</td>
+              <td><span class="status-badge status-verified">Guess-Resistant Design</span></td>
+            </tr>
+            <tr>
+              <td><strong>CMT-Benchmark</strong></td>
+              <td>50 expert condensed matter theory problems (Hartree-Fock, ED, DMRG, QMC/VMC, stat. mech.)</td>
+              <td>Machine grading with normal-ordered non-commuting operators</td>
+              <td class="num">30.0% (GPT-5); 11.4% ± 2.1% (17-model mean)</td>
+              <td><span class="status-badge status-error">Epoch AI: Flawed (60% defects)</span></td>
+            </tr>
+            <tr>
+              <td><strong>CMT-Benchmark (Repaired)</strong></td>
+              <td>49 repaired condensed matter theory problems following independent physicist audit</td>
+              <td>Ambiguities, missing assumptions, and incomplete keys corrected</td>
+              <td class="num">~78–87% frontier pass (up from ~50–61%)</td>
+              <td><span class="status-badge status-verified">Post-Repair Recovery</span></td>
+            </tr>
+            <tr>
+              <td><strong>FrontierPhysics</strong></td>
+              <td>56 end-to-end research tasks across 9 domains (theory, computation, experiment)</td>
+              <td>Deterministic verifiers + expert blocking rubrics</td>
+              <td class="num">≤46/168 rollouts (~33–35% top agents)</td>
+              <td><span class="status-badge status-verified">Trajectory Audited</span></td>
+            </tr>
+            <tr>
+              <td><strong>OpenPhysics-Bench</strong></td>
+              <td>50 tasks across 7 subdomains (41 open objectives, 9 reproductions)</td>
+              <td>Programmatic L0–L4 milestones + adversarial verifier testing</td>
+              <td class="num">20 agent configs tested; score &gt;20 requires L3+</td>
+              <td><span class="status-badge status-gold">Anti-Hacking Audited</span></td>
+            </tr>
+            <tr>
+              <td><strong>PACE / UGPhysics &amp; PHYSICS</strong></td>
+              <td>Diagnostic probes across E&amp;M, stat. mech., atomic physics; 999 PHYSICS text-only items</td>
+              <td>Executable numerical checks + physics-consistency audit + blinded expert check</td>
+              <td class="num">73.8% failure rate; 70.8% strict recurrence</td>
+              <td><span class="status-badge status-verified">Fleiss κ = 0.850</span></td>
+            </tr>
+            <tr>
+              <td><strong>FeynmanBench</strong></td>
+              <td>2,000+ diagrammatic QFT tasks across Standard Model interactions</td>
+              <td>Progressive 5-checkpoint pipeline (CP1 vertices to CP5 Dirac algebra)</td>
+              <td class="num">Not Known (exact aggregate % omitted in excerpt)</td>
+              <td><span class="status-badge status-unevaluated">Aggregate % Unevaluated</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          Crucially, raw failure rates on un-audited benchmarks severely overstate true model deficits. When <strong>Epoch AI</strong> audited CMT-Benchmark v1.0.0 alongside independent physics researchers, 60% of the initial 50 problems contained missing assumptions, incomplete reference keys, or formatting ambiguities—triggering a <em>Flawed</em> verdict (threshold: 20%). Repairing 49 problems caused frontier pass rates to jump from ~50–61% to ~78–87%. Similarly, in <strong>PACE</strong>'s cross-domain audit of 471 initial benchmark failures, only 99 (21.0%) reflected genuine reasoning errors by the model; equivalent algebraic forms, missing scientific context, and reference-key bugs explained the rest.
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 02: MULTI-STAGE STRESS-TEST PIPELINE -->
+    <section class="report-section" id="sec-pipeline">
+      <div class="dossier-bar">
+        <span class="index-num">02</span>
+        <span class="dossier-meta">Authoring, Blind Screening &amp; Escalation Pipeline</span>
+      </div>
+      <h2 class="section-title">A four-stage verification ladder blocks false difficulty before frontier escalation</h2>
+      <div class="prose-col">
+        <p>
+          To prevent benchmark pollution and reference-key illusions, PhD-level problem curation requires a strict fast-fail pipeline. Expensive blind-solver screens and frontier-model probes must never run until deterministic execution, numerical conditioning, and an independent representation oracle confirm that the ground truth is physically sound. Click any stage below to inspect its gating rules, cost tier, and observed stress-test outcomes.
+        </p>
+      </div>
+
+      <!-- INTERACTIVE PIPELINE SELECTOR -->
+      <div class="stage-selector" role="tablist" aria-label="Evaluation pipeline stages">
+        <button type="button" class="stage-btn active" id="stage-btn-0" onclick="selectStage(0)">
+          <span class="stage-idx">STAGE 01 · CHEAP</span>
+          <span class="stage-name">Authoring &amp; Runtime Fuzz</span>
+        </button>
+        <button type="button" class="stage-btn" id="stage-btn-1" onclick="selectStage(1)">
+          <span class="stage-idx">STAGE 02 · MODERATE–EXPENSIVE</span>
+          <span class="stage-name">Conditioning &amp; Oracle Rigor</span>
+        </button>
+        <button type="button" class="stage-btn" id="stage-btn-2" onclick="selectStage(2)">
+          <span class="stage-idx">STAGE 03 · MOST EXPENSIVE</span>
+          <span class="stage-name">Blind Shortcut &amp; Weak Probes</span>
+        </button>
+        <button type="button" class="stage-btn" id="stage-btn-3" onclick="selectStage(3)">
+          <span class="stage-idx">STAGE 04 · FRONTIER</span>
+          <span class="stage-name">Frontier-Probe Escalation</span>
+        </button>
+      </div>
+
+      <div class="stage-detail-panel" id="stage-detail-panel" aria-live="polite">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- OBSERVED STRESS-TEST OUTCOMES MATRIX -->
+      <h3 class="subhead" style="margin-top: var(--space-xl);">Observed Stress-Test Outcomes Across Curation &amp; Diagnostic Runs</h3>
+      <p class="prose-col" style="margin-bottom: var(--space-sm);">
+        The table below records observed stress-test evidence alongside explicit epistemic gaps. Tasks that fail prescreening or await independent rederivation are intentionally withheld from frontier probes to avoid calibrating against unverified keys.
+      </p>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Target Problem / Suite</th>
+              <th>Subfield</th>
+              <th>Authoring / Prescreen</th>
+              <th>Blind &amp; Weak-Probe Outcome</th>
+              <th>Token Truncation</th>
+              <th>Frontier-Probe Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Optical-Parity Pitch</strong></td>
+              <td>Optics &amp; Photonics</td>
+              <td><span class="status-badge status-warning">Key Rederivation Requested</span><br><span style="font-size: 0.82rem; color: var(--on-surface-variant);">Author asked to rederive key against both answers before expansion</span></td>
+              <td><span class="status-badge status-verified">Passed Blind Screen</span><br><span style="font-size: 0.82rem; color: var(--on-surface-variant);">0/2 blind probes matched draft key</span></td>
+              <td><span class="status-badge status-verified">None (0/2)</span><br><span style="font-size: 0.82rem; color: var(--on-surface-variant);">Neither probe truncated</span></td>
+              <td><span class="status-badge status-unevaluated">Unevaluated</span><br><span style="font-size: 0.82rem; color: var(--on-surface-variant);">Withheld; not packaged</span></td>
+            </tr>
+            <tr>
+              <td><strong>Longitudinal Blind-Flash Sheet</strong></td>
+              <td>Physics (General / Multi-Run)</td>
+              <td><span class="status-badge status-error">Fast-Prescreen Failed</span><br><span style="font-size: 0.82rem; color: var(--on-surface-variant);">Halted at fast-prescreen gate; defect cause not detailed in log</span></td>
+              <td><span class="status-badge status-unevaluated">Not Known</span><br><span style="font-size: 0.82rem; color: var(--on-surface-variant);">Blocked prior to blind-probe escalation</span></td>
+              <td><span class="status-badge status-unevaluated">Not Known</span></td>
+              <td><span class="status-badge status-unevaluated">Unevaluated</span></td>
+            </tr>
+            <tr>
+              <td><strong>Cross-Subsector Laurent-Jet IBP Formulation</strong></td>
+              <td>High-Energy / Mathematical Physics</td>
+              <td><span class="status-badge status-verified">Reference Logic Built</span><br><span style="font-size: 0.82rem; color: var(--on-surface-variant);">Real-axis Laurent-jet Gaussian elimination &amp; canonical subsectors</span></td>
+              <td><span class="status-badge status-unevaluated">Unevaluated</span><br><span style="font-size: 0.82rem; color: var(--on-surface-variant);">Blind pass rate not logged in excerpts</span></td>
+              <td><span class="status-badge status-unevaluated">Not Known</span></td>
+              <td><span class="status-badge status-unevaluated">Unevaluated</span></td>
+            </tr>
+            <tr>
+              <td><strong>PHYSICS External Probe Set (PACE)</strong></td>
+              <td>6 Physics Subdomains</td>
+              <td><span class="status-badge status-verified">65 / 66 Passed Validation</span><br><span style="font-size: 0.82rem; color: var(--on-surface-variant);">24 diagnostic seeds admitted from 999 problems</span></td>
+              <td><span class="status-badge status-warning">73.8% Failure Occurrence</span><br><span style="font-size: 0.82rem; color: var(--on-surface-variant);">70.8% strict / 79.2% broad recurrence (Gemini 3.7 Flash)</span></td>
+              <td><span class="status-badge status-unevaluated">Not Reported</span></td>
+              <td><span class="status-badge status-verified">Evaluated on Gemini 3.7 Flash</span><br><span style="font-size: 0.82rem; color: var(--on-surface-variant);">Other frontier models unevaluated on this set</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- INTERACTIVE ESCALATION MECHANISM EXPLORER -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3 class="chart-title">Blind-Solver Gate (G4) Failure Escalation Mechanics</h3>
+          <p class="chart-subtitle">When a weak/medium blind probe solves even one test case within 1e-2 relative error, apply at least two structural escalations and re-verify G2 → G7 → G3</p>
+        </div>
+        <div class="escalation-grid" role="group" aria-label="Blind solver escalation levers">
+          <button type="button" class="lever-btn active" id="lever-0" onclick="selectLever(0)">(i) Non-Perturbative / Near-Singular Regime</button>
+          <button type="button" class="lever-btn" id="lever-1" onclick="selectLever(1)">(ii) Stokes Line / Exceptional Point Crossing</button>
+          <button type="button" class="lever-btn" id="lever-2" onclick="selectLever(2)">(iii) Hidden Sector Coupling (Parity / Sign / Branch)</button>
+        </div>
+        <div id="lever-detail" class="aside-box" style="margin: 0;">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: STRUCTURAL FAILURE MODES -->
+    <section class="report-section" id="sec-failures">
+      <div class="dossier-bar">
+        <span class="index-num">03</span>
+        <span class="dossier-meta">Diagnostic Taxonomy &amp; Structural Collapse Mechanisms</span>
+      </div>
+      <h2 class="section-title">Algebra accounts for under 6% of failures; collapse happens in modeling, shortcuts, and limits</h2>
+      <div class="prose-col">
+        <p>
+          Both <strong>PACE</strong> and <strong>Axiomatic World Modeling (AWM)</strong> dismantle the intuition that PhD-level physics models fail because symbolic manipulation grows too long. Across atomic-physics cross-model evaluations in PACE, pure calculation and algebra slips represent only <strong>3.6% to 5.6%</strong> of failed runs. By contrast, judging when a formula applies, interpreting physical concepts, and tracking hidden assumptions jointly drive <strong>66.6% to 71.2%</strong> of all failures.
+        </p>
+      </div>
+
+      <!-- INTERACTIVE SVG CHART 2: PACE Error Share + Model Distribution -->
+      <div class="chart-card">
+        <div class="control-bar">
+          <div class="chart-header" style="margin-bottom: 0;">
+            <h3 class="chart-title">Why Frontier Solvers Fail: Formulation &amp; Assumptions vs. Algebra</h3>
+            <p class="chart-subtitle">PACE diagnostic attribution across atomic physics models and domain bottlenecks (% of failed runs)</p>
+          </div>
+          <div class="btn-group" role="group" aria-label="PACE view mode">
+            <button type="button" class="tab-btn active" id="btn-pace-summary" onclick="setPaceView('summary')">Verified Error Shares</button>
+            <button type="button" class="tab-btn" id="btn-pace-recurrence" onclick="setPaceView('recurrence')">Error Recurrence Across Probes</button>
+          </div>
+        </div>
+        <div class="chart-viewport" id="pace-chart-wrap" style="min-height: 295px;">
+          <svg id="pace-svg" class="native-chart" viewBox="0 0 880 305" role="img" aria-label="PACE failure categories and recurrence chart"></svg>
+        </div>
+        <div class="chart-source" id="pace-source-note">
+          Source: PACE Section 4.4 &amp; Abstract. Individual sub-shares omitted in source excerpts (e.g., exact non-Gemini formula-applicability % or Kimi "Other" %) are marked Not Known rather than interpolated.
+        </div>
+      </div>
+
+      <!-- 5 STRUCTURAL FAILURE MODE CARDS -->
+      <div class="card-grid">
+        <article class="mode-card">
+          <div class="mode-card-head">
+            <span class="index-num">MODE A</span>
+            <span class="status-badge status-verified">Observed in AWM &amp; CMT</span>
+          </div>
+          <h3 class="subhead">Modeling Drift (Premise Corruption)</h3>
+          <p style="font-size: 0.93rem;">
+            Models silently overwrite stated boundary conditions to force a problem into a textbook template, then reason coherently inside the corrupted world. In a spring-ball rail problem where segment AB is explicitly horizontal, models write a vertical drop, obtain an unphysical negative squared speed, and subsequently declare the electric field zero to erase the contradiction.
+          </p>
+          <div class="formula-box">
+            Given: h_A = h_B → Drift: h_B - h_A = R → v_O² = -gR → Rewrite: E = 0
+          </div>
+          <p style="font-size: 0.85rem; color: var(--on-surface-variant); margin-bottom: 0;">
+            <strong>Mitigation:</strong> Physics Modeling Fidelity (PMF) decomposes outputs into Quantity–Law–Context (QEL), Variable Coupling Links (VCL), and Assumption–Law–Context (AEB) motifs.
+          </p>
+        </article>
+
+        <article class="mode-card">
+          <div class="mode-card-head">
+            <span class="index-num">MODE B</span>
+            <span class="status-badge status-gold">G4 Gate Target</span>
+          </div>
+          <h3 class="subhead">Low-Dimensional Algebraic Collapses</h3>
+          <p style="font-size: 0.93rem;">
+            When test instances sit in perturbative, low-dimensional, or single-branch regimes, weak probes can guess or derive the answer using simplified textbook identities—passing checks that share the same derivation skeleton (L1 rigor). Similarly, real-axis integration-by-parts reductions require careful valuation-based pivot selection across canonical subsectors to prevent rank collapse.
+          </p>
+          <div class="formula-box">
+            Rigor L1 (shared skeleton) → Fails G4 · Rigor L3 (independent oracle @ 0.1×rtol) + L4 (sum rule / parity)
+          </div>
+          <p style="font-size: 0.85rem; color: var(--on-surface-variant); margin-bottom: 0;">
+            <strong>Status:</strong> Exact collapse frequency across internal authoring drafts is <strong>Unevaluated</strong>; prevented structurally by G4 regime escalation.
+          </p>
+        </article>
+
+        <article class="mode-card">
+          <div class="mode-card-head">
+            <span class="index-num">MODE C</span>
+            <span class="status-badge status-verified">Documented in CritPt</span>
+          </div>
+          <h3 class="subhead">Endpoint-State &amp; Universal-Constant Shortcuts</h3>
+          <p style="font-size: 0.93rem;">
+            Condensed-matter and topological quantities frequently evaluate to memorable universal constants (0, 1/2, π, integer Chern or winding numbers) independent of microscopic details. Models exploit these endpoint attractors to score correctly despite broken intermediate derivations—creating false positives under outcome-only RLVR.
+          </p>
+          <div class="formula-box">
+            Avoid: {0, 1/2, π} &amp; universal invariants → Require: dimension-dependent expressions / multi-decimal floats
+          </div>
+          <p style="font-size: 0.85rem; color: var(--on-surface-variant); margin-bottom: 0;">
+            <strong>Mitigation:</strong> Ask for non-universal observables (e.g., fault-tolerant logical fidelity rational polynomials in gate error p) or bundle binary questions into joint all-or-nothing sets.
+          </p>
+        </article>
+
+        <article class="mode-card">
+          <div class="mode-card-head">
+            <span class="index-num">MODE D</span>
+            <span class="status-badge status-unevaluated">Rates Partially Known</span>
+          </div>
+          <h3 class="subhead">Output Token-Limit Truncations &amp; Overthinking</h3>
+          <p style="font-size: 0.93rem;">
+            Long multi-step derivations risk exhausting output token budgets before emitting final symbolic expressions. Concurrent "Unpuzzles" audits warn that ignoring token limits artificially induces collapse, while the TRACE framework shows open-weight reasoning models (R1-Distill-Llama-70B, Qwen3-32B) suffer unproductive over-verification loops.
+          </p>
+          <div class="formula-box">
+            Optical-Parity Blind Screen: 0/2 truncated · Longitudinal Blind-Flash &amp; Frontier Suites: Not Known
+          </div>
+          <p style="font-size: 0.85rem; color: var(--on-surface-variant); margin-bottom: 0;">
+            <strong>Epistemic Note:</strong> Truncation was explicitly verified absent in the optical-parity blind screen, but remains <strong>Not Known</strong> across other internal runs.
+          </p>
+        </article>
+
+        <article class="mode-card">
+          <div class="mode-card-head">
+            <span class="index-num">MODE E</span>
+            <span class="status-badge status-verified">Observed in FeynmanBench</span>
+          </div>
+          <h3 class="subhead">Global Topology &amp; Diagrammatic Desynchronization</h3>
+          <p style="font-size: 0.93rem;">
+            Multimodal models default to a linear "OCR-then-text" pipeline—extracting local variables first and applying memorized equations—rather than reasoning over global graph connectivity. In FeynmanBench's five progressive checkpoints (CP1–CP5), models break down when enforcing simultaneous momentum conservation, Dirac trace index closures, fermion loop signs, and symmetry factors.
+          </p>
+          <div class="formula-box">
+            CP1 (Vertices) → CP2 (Propagators) → CP3 (Graph Isomorphism) → CP4 (Momentum Routing) → CP5 (Signs &amp; Traces)
+          </div>
+          <p style="font-size: 0.85rem; color: var(--on-surface-variant); margin-bottom: 0;">
+            <strong>Alignment Parallel:</strong> Scratchpad vs. output compliance gaps and over-optimization of strategizing prompts highlight that surface reasoning traces do not reliably mirror internal commitment.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 04: PHYSICS DOMAIN INSIGHTS -->
+    <section class="report-section" id="sec-domains">
+      <div class="dossier-bar">
+        <span class="index-num">04</span>
+        <span class="dossier-meta">Cross-Domain Physics Insights</span>
+      </div>
+      <h2 class="section-title">Explicit coordinate frames expose world-model errors; abstract operator algebras conceal them</h2>
+      <div class="prose-col">
+        <p>
+          Hierarchical modeling rewards (RLAWM) reveal a striking asymmetry across university and graduate physics domains. When joint modeling, solving, and answer rewards (<span style="font-family: var(--font-label); font-size: 0.9em;">R_M + R_S + R_A</span>) train Qwen3-VL-8B-Instruct on PhysReason and transfer zero-shot to <strong>PHYSICS-text_only</strong>, gains are strongest in electromagnetism (42.7%) and optics (38.9% joint; 44.4% under solving+answer), where explicit coordinate frames and boundary geometries make axiomatic motifs directly extractable. In quantum mechanics (21.9%) and statistical mechanics (26.4%), abstract operator algebra masks premise structure from motif checkers.
+        </p>
+      </div>
+
+      <!-- INTERACTIVE SVG CHART 3: RLAWM Subdomain Performance -->
+      <div class="chart-card">
+        <div class="control-bar">
+          <div class="chart-header" style="margin-bottom: 0;">
+            <h3 class="chart-title">RLAWM Reward Ablations Across Six Physics Subdomains</h3>
+            <p class="chart-subtitle">SubPass@1 (%) on PHYSICS-text_only (Qwen3-VL-8B-Instruct); click a domain lens to highlight its domain card below</p>
+          </div>
+          <div class="btn-group" role="group" aria-label="Domain filter lens">
+            <button type="button" class="tab-btn active" id="dom-btn-all" onclick="highlightDomain('all')">All Subfields</button>
+            <button type="button" class="tab-btn" id="dom-btn-quantum" onclick="highlightDomain('quantum')">Quantum &amp; Atomic</button>
+            <button type="button" class="tab-btn" id="dom-btn-cmt" onclick="highlightDomain('cmt')">Condensed Matter &amp; Stat. Mech.</button>
+            <button type="button" class="tab-btn" id="dom-btn-optics" onclick="highlightDomain('optics')">Optics &amp; Photonics</button>
+            <button type="button" class="tab-btn" id="dom-btn-astro" onclick="highlightDomain('astro')">Astrophysics</button>
+          </div>
+        </div>
+        <div class="legend-row">
+          <span class="legend-item"><span class="swatch" style="background: var(--data-context);"></span> R_M + R_A (Modeling + Answer)</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--data-2);"></span> R_S + R_A (Solving + Answer)</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--data-1);"></span> Joint R_M + R_S + R_A</span>
+        </div>
+        <div class="chart-viewport" id="rlawm-chart-wrap" style="min-height: 310px;">
+          <svg id="rlawm-svg" class="native-chart" viewBox="0 0 820 315" role="img" aria-label="RLAWM subdomain accuracy chart"></svg>
+        </div>
+        <div class="chart-source">
+          Source: Axiomatic World Modeling Table 2 (Qwen3-VL-8B-Instruct). Overall PHYSICS-text_only SubPass@1 rises from 25.1% (R_M+R_A) and 25.7% (R_S+R_A) to 29.0% (Joint). PhysReason overall rises from 44.0% to 47.9%. Note: Astrophysics is evaluated in CritPt (12.7% share) and Gravity-Bench-v1, not as a separate PHYSICS-text_only column.
+        </div>
+      </div>
+
+      <!-- 4 DOMAIN DEEP-DIVE CARDS -->
+      <div class="split-layout-equal">
+        <article class="domain-card" id="card-quantum">
+          <div class="mode-card-head">
+            <span class="index-num">DOMAIN 01</span>
+            <span class="status-badge status-gold">CritPt: 43.6% Combined (QIST + AMO)</span>
+          </div>
+          <h3 class="subhead">Quantum &amp; Atomic Physics</h3>
+          <ul class="domain-list">
+            <li><strong>Formula Applicability Bottleneck:</strong> In PACE's cross-model atomic-physics audit, models fail predominantly on regime validity—Gemini exhibits a 27.5% share of formula-applicability errors—while strict recurrence of the exact error on perturbed probes reaches only 56.4% (67.6% for GPT vs. 48.7% for Kimi on GPT-derived seeds).</li>
+            <li><strong>Abstract Algebra &amp; QEC Observables:</strong> RLAWM achieves only 21.9% SubPass@1 in Quantum and 28.0% in Atomic physics because operator algebra obscures explicit coordinate motifs. CritPt counters shortcutting in QIST (23.9% of challenges) by requesting high-order rational polynomials—such as post-selected logical GHZ state fidelity as a fifth-degree rational function of two-qubit gate error <em>p</em> in the [[4,2,2]] code.</li>
+            <li><strong>Spectroscopic Term &amp; Coupling Probes:</strong> Strategy-modified probes (e.g., substituting σ, π, δ orbitals with π, δ, φ to expand Λ and allowed Ω sublevels) expose fragile memorization of term-symbol rules.</li>
+          </ul>
+        </article>
+
+        <article class="domain-card" id="card-cmt">
+          <div class="mode-card-head">
+            <span class="index-num">DOMAIN 02</span>
+            <span class="status-badge status-gold">CritPt: 35.2% CMT + 12.7% Stat. Mech.</span>
+          </div>
+          <h3 class="subhead">Condensed Matter &amp; Statistical Physics</h3>
+          <ul class="domain-list">
+            <li><strong>Many-Body Frontier Wall:</strong> In CMT-Benchmark, 18 of 50 problems were solved by none of the 17 evaluated models, concentrated in Quantum Monte Carlo, Variational Monte Carlo, and DMRG. Models frequently violate fundamental symmetries, produce unphysical scaling dimensions, or mishandle normal ordering of non-commuting operators.</li>
+            <li><strong>Topological &amp; Anomaly Obstructions:</strong> Chiral-symmetric 1D chains tie zero-energy edge modes to sublattice imbalance (N_A − N_B), while two-level Hamiltonians H(d) = d·σ over punctured parameter space ℝ³ \ {0} admit no continuous global gauge. In Weyl semimetals (NbP), probing the mixed axial–gravitational anomaly (a_g ≠ 0) alongside the chiral anomaly (a_χ ≠ 0) requires isolating quadratic B² scaling in both electrical magneto-conductance and thermoelectric conductance (-G_T) across ±k_D cones.</li>
+            <li><strong>Approximation &amp; Boundary Traps:</strong> PACE shows statistical mechanics errors cluster around boundary-condition misjudgments and unjustified truncations; RLAWM reaches 26.4% joint SubPass@1 on Stat. Mech.</li>
+          </ul>
+        </article>
+
+        <article class="domain-card" id="card-optics">
+          <div class="mode-card-head">
+            <span class="index-num">DOMAIN 03</span>
+            <span class="status-badge status-verified">Blind Screen Passed · Key Rederivation Pending</span>
+          </div>
+          <h3 class="subhead">Optics, Nanophotonics &amp; Plasmonics</h3>
+          <ul class="domain-list">
+            <li><strong>High Structural Legibility:</strong> Because optics and E&amp;M problems specify explicit wavevectors, interfaces, and coordinate frames, RLAWM delivers strong gains—reaching 38.9% joint (44.4% R_S+R_A) in Optics and 42.7% joint in E&amp;M.</li>
+            <li><strong>Stress-Test Status (Optical-Parity Pitch):</strong> Passed the blind-solver screen cleanly—0 of 2 weak/medium probes recovered the draft key and neither truncated. However, expansion and frontier-probe testing remain gated until the author independently rederives the key against both probe answers (L3/L4 oracle check).</li>
+            <li><strong>Physical Modeling Subtlety:</strong> Nanophotonic problems couple distinct physical regimes that defeat naive textbook formulas: dielectric photonic-crystal cavities trade quality factor Q against mode volume V (Purcell enhancement vs. emission inhibition) and achieve quasi-bound states in the continuum (Q ~ 10⁶–10¹⁰) via destructive modal interference, whereas sub-wavelength plasmonic structures (a &lt; λ/2n) exchange electric energy u_E with carrier kinetic energy u_K at the cost of unavoidable carrier damping γ, with core-shell geometries (R₁/R₂ = 0.25 vs. 0.9) splitting resonances into bright and dark hybridized modes.</li>
+          </ul>
+        </article>
+
+        <article class="domain-card" id="card-astro">
+          <div class="mode-card-head">
+            <span class="index-num">DOMAIN 04</span>
+            <span class="status-badge status-unevaluated">Internal Blind Probes Unevaluated</span>
+          </div>
+          <h3 class="subhead">Astrophysics, Gravitation &amp; Discovery</h3>
+          <ul class="domain-list">
+            <li><strong>Research &amp; Discovery Benchmarks:</strong> Gravitation, Cosmology &amp; Astrophysics represents 12.7% of CritPt (9 challenges, 25 checkpoints). Specialized suites probe multi-step inference rather than trivia: <em>Gravity-Bench-v1</em> tests budgeted observational planning of binary-star systems; <em>DiscoverPhysics</em> tests uncovering natural-language laws and Python integrators from noisy N-body trajectories; and <em>OpenPhysics-Bench</em> includes Newtonian planar collisionless three-body periodic orbit families alongside general-relativity and astrophysics tasks.</li>
+            <li><strong>Methodological Pitfalls:</strong> High-stakes astrophysical inference—such as extracting black-hole merger parameters from gravitational-wave strain or exoplanet radii from transit photometry—demands strict propagation of observational priors and coordinate conventions, areas where modeling drift silently corrupts downstream scaling.</li>
+            <li><strong>Epistemic Gap:</strong> Subdomain-isolated blind-probe or frontier-probe pass rates specifically for newly authored astrophysics curation tasks are <strong>Not Known / Unevaluated</strong> in the current evidence log.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 05: EPISTEMIC LEDGER & RECOMMENDATIONS -->
+    <section class="report-section" id="sec-ledger">
+      <div class="dossier-bar">
+        <span class="index-num">05</span>
+        <span class="dossier-meta">Epistemic Audit Ledger &amp; Methodological Outlook</span>
+      </div>
+      <h2 class="section-title">Explicit audit ledger: what is verified, what failed prescreen, and what remains unevaluated</h2>
+      <div class="prose-col">
+        <p>
+          Honest evaluation reporting requires separating verified empirical outcomes from untested hypotheses. In addition, emerging alignment diagnostics—including scratchpad versus output compliance-gap studies, synthetic document fine-tuning analyses, monitoring across internal cybersecurity and coding evaluations, and introspection adapters—underscore that models can behave differently depending on perceived monitoring or strategizing cues, reinforcing why blind, unhinted evaluation gates are indispensable.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Evaluation Target / Metric</th>
+              <th>Observed Evidence</th>
+              <th>Status</th>
+              <th>Required Next Action / Constraint</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Optical-parity blind-solver screen</td>
+              <td>0/2 probes matched draft key; 0/2 truncated on output tokens</td>
+              <td><span class="status-badge status-verified">Verified Pass</span></td>
+              <td>Rederive reference key independently against both probe answers before expanding</td>
+            </tr>
+            <tr>
+              <td>Optical-parity frontier-probe pass rate</td>
+              <td>Not executed; task not yet packaged for frontier escalation</td>
+              <td><span class="status-badge status-unevaluated">Unevaluated</span></td>
+              <td>Hold frontier escalation until L3/L4 independent oracle confirmation passes</td>
+            </tr>
+            <tr>
+              <td>Longitudinal blind-flash sheet</td>
+              <td>Failed fast-prescreen gate</td>
+              <td><span class="status-badge status-error">Failed Prescreen</span></td>
+              <td>Root-cause defect, weak-probe pass rate, and truncation rate are <strong>Not Known</strong>; repair prior to re-entry</td>
+            </tr>
+            <tr>
+              <td>Laurent-jet IBP formulation blind &amp; frontier rates</td>
+              <td>Reference solver architecture documented; probe logs absent</td>
+              <td><span class="status-badge status-unevaluated">Unevaluated</span></td>
+              <td>Run runtime/fuzz, conditioning κ, and dual-representation oracle before G4</td>
+            </tr>
+            <tr>
+              <td>CritPt full-challenge consistency (non-GPT-5 models)</td>
+              <td>0.0% consistently solved (≥4/5 runs) across Gemini-2.5 Pro, o3, R1, Opus 4</td>
+              <td><span class="status-badge status-verified">Verified Baseline</span></td>
+              <td>Track checkpoint-level modular assistance (1.7%–24.5%) alongside full challenges</td>
+            </tr>
+            <tr>
+              <td>CMT-Benchmark v1.0.0 un-audited difficulty</td>
+              <td>60% defect rate invalidated initial pass-rate interpretation</td>
+              <td><span class="status-badge status-error">Audit Defect</span></td>
+              <td>Use repaired 49-problem baseline (~78–87% frontier pass) and mandate negative controls</td>
+            </tr>
+            <tr>
+              <td>Token-truncation frequency across broader frontier probes</td>
+              <td>Identified as a design confounder in Unpuzzles; unlogged across full physics runs</td>
+              <td><span class="status-badge status-unevaluated">Not Known</span></td>
+              <td>Log explicit stop-reason / token-ceiling metadata on every rollout</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <details class="method-drawer">
+        <summary>Methodology Note: Five-Level Verification Rigor (R3) &amp; Gate Ordering</summary>
+        <div class="drawer-body">
+          <p>
+            The curation standard enforces five progressive verification levels (L0–L4): <strong>L0</strong> (single implementation, no cross-check), <strong>L1</strong> (internal symbolic check sharing the answer derivation skeleton), <strong>L2</strong> (dual symbolic derivations with distinct algebra, no independent representation oracle), <strong>L3</strong> (runtime/fuzz checks plus an independent physics-referee oracle using a different representation agreeing at 0.1 × relative tolerance), and <strong>L4</strong> (L3 plus an independent physical consistency check such as sector/parity/residue sign, sum rule, symmetry, or limiting case that fails if the entire formulation is consistently wrong).
+          </p>
+          <p style="margin-bottom: 0;">
+            Execution order is strictly enforced to preserve calibration: cheap single-threaded runtime and fuzzing gates (0.5 s budget) run first, followed by conditioning probes (κ) and grounding audits, then the independent oracle (G3). Only candidates passing G0–G3 escalate to the blind-solver gate (G4) or frontier probes.
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <!-- SOURCES FOOTER -->
+    <footer class="sources-footer">
+      <div class="aside-title" style="color: var(--on-surface);">Sources &amp; Empirical Provenance</div>
+      <ul>
+        <li><strong>CritPt:</strong> Probing the Critical Point of AI Reasoning: a Frontier Physics Research Benchmark (Argonne, UIUC, Perimeter, Caltech; 71 challenges, 190 checkpoints).</li>
+        <li><strong>Axiomatic World Modeling (AWM / RLAWM):</strong> Axiomatic World Modeling for Physics Reasoning (PhysReason, PHYSICS-text_only, OlympiadBench-Phys, PHYBench, AIME 2026 evaluations and PMF motif framework).</li>
+        <li><strong>PACE:</strong> Do LLMs Fail for the Same Reason? Diagnosing Reasoning Weaknesses Through Physics (UGPhysics &amp; PHYSICS diagnostic probe framework and blinded expert audit).</li>
+        <li><strong>CMT-Benchmark &amp; Epoch AI Audit:</strong> CMT-Benchmark: A Benchmark for Condensed Matter Theory Built by Expert Researchers, and Epoch AI CMT-Benchmark v1.0.0 Review (citing Ansari et al. 2026).</li>
+        <li><strong>FrontierPhysics &amp; OpenPhysics-Bench:</strong> FrontierPhysics (Artificial Analysis / BenchFlow, 56 end-to-end tasks) and OpenPhysics-Bench (50 tasks with L0–L4 milestones).</li>
+        <li><strong>FeynmanBench, Unpuzzles &amp; TRACE:</strong> FeynmanBench (multimodal diagrammatic QFT reasoning), Frontier LLMs Still Struggle with Simple Reasoning Tasks (Unpuzzles), and Towards Structural Understanding of LLM Overthinking (TRACE).</li>
+        <li><strong>Domain &amp; Curation Technical Sources:</strong> Cross-Domain Curation Benchmark &amp; Rubric (G0–G10 &amp; R3 L0–L4 standards), curated stress-test evaluation notes, Laurent-jet IBP reference implementation patterns, and physics literature covering Weyl semimetal axial–gravitational anomalies (NbP), chiral-symmetric topological insulators, photonic-crystal Purcell enhancement &amp; quasi-BIC microresonators, plasmonic damping &amp; core-shell structures (Khurgin; ITMO Nanophotonics &amp; Plasmonics lectures), and star-formation/astrophysics discovery benchmarks.</li>
+        <li><strong>Alignment &amp; Monitoring Context:</strong> Alignment Faking in Large Language Models, Anthropic Alignment Fellows research (Introspection Adapters &amp; AI Organizations, April 2026), and OpenAI frontier model misalignment monitoring disclosures.</li>
+      </ul>
+    </footer>
+  </main>
+
+  <script>
+    const CRITPT_DATA = {
+      challenge: {
+        subtitle: `Full-Challenge Level (71 challenges): Average Accuracy vs. Consistently Solved ≥4/5 Runs (%)`,
+        rows: [
+          { model: `GPT-5 (high, code & web)`, avg: 12.6, cons: 10.0 },
+          { model: `GPT-5 (high, code)`, avg: 10.6, cons: 8.6 },
+          { model: `GPT-5 (high)`, avg: 5.7, cons: 4.3 },
+          { model: `Gemini-2.5 Pro`, avg: 2.0, cons: 0.0 },
+          { model: `o3 (high)`, avg: 1.4, cons: 0.0 },
+          { model: `DeepSeek R1`, avg: 1.1, cons: 0.0 },
+          { model: `Gemini-2.5 Flash`, avg: 1.1, cons: 0.0 },
+          { model: `o4-mini (high)`, avg: 0.6, cons: 0.0 },
+          { model: `Claude Opus 4`, avg: 0.3, cons: 0.0 },
+          { model: `GPT-5 (minimal)`, avg: 0.0, cons: 0.0 },
+          { model: `Llama-4 Maverick`, avg: 0.0, cons: 0.0 },
+          { model: `GPT-4o`, avg: 0.0, cons: 0.0 }
+        ]
+      },
+      cp_wo: {
+        subtitle: `Checkpoint Level w/o Expert Answer (190 checkpoints): Average Accuracy vs. Consistently Solved ≥4/5 Runs (%)`,
+        rows: [
+          { model: `GPT-5 (high, code & web)`, avg: 21.4, cons: 14.4 },
+          { model: `GPT-5 (high, code)`, avg: 20.0, cons: 15.5 },
+          { model: `GPT-5 (high)`, avg: 15.3, cons: 10.7 },
+          { model: `Gemini-2.5 Pro`, avg: 8.1, cons: 4.3 },
+          { model: `o3 (high)`, avg: 7.4, cons: 3.7 },
+          { model: `o4-mini (high)`, avg: 5.6, cons: 2.7 },
+          { model: `DeepSeek R1`, avg: 5.1, cons: 2.1 },
+          { model: `Gemini-2.5 Flash`, avg: 4.1, cons: 2.1 },
+          { model: `Claude Opus 4`, avg: 2.6, cons: 0.5 },
+          { model: `GPT-5 (minimal)`, avg: 2.6, cons: 1.6 },
+          { model: `Llama-4 Maverick`, avg: 2.2, cons: 1.1 },
+          { model: `GPT-4o`, avg: 1.7, cons: 0.0 }
+        ]
+      },
+      cp_w: {
+        subtitle: `Checkpoint Level w/ Expert Answer Context (190 checkpoints): Average Accuracy vs. Consistently Solved ≥4/5 Runs (%)`,
+        rows: [
+          { model: `GPT-5 (high, code & web)`, avg: 24.5, cons: 17.6 },
+          { model: `GPT-5 (high, code)`, avg: 23.9, cons: 17.6 },
+          { model: `GPT-5 (high)`, avg: 20.0, cons: 15.5 },
+          { model: `o3 (high)`, avg: 10.6, cons: 5.9 },
+          { model: `Gemini-2.5 Pro`, avg: 9.1, cons: 3.7 },
+          { model: `o4-mini (high)`, avg: 7.1, cons: 2.1 },
+          { model: `DeepSeek R1`, avg: 6.6, cons: 3.2 },
+          { model: `Gemini-2.5 Flash`, avg: 4.6, cons: 2.1 },
+          { model: `GPT-5 (minimal)`, avg: 3.7, cons: 2.1 },
+          { model: `Claude Opus 4`, avg: 3.0, cons: 1.6 },
+          { model: `Llama-4 Maverick`, avg: 2.1, cons: 0.5 },
+          { model: `GPT-4o`, avg: 1.2, cons: 0.0 }
+        ]
+      }
+    };
+
+    const STAGE_DETAILS = [
+      {
+        title: `Stage 01 — Authoring, Runtime Execution & Fuzzing (Gates G2 & G7)`,
+        badge: `Cost Tier: Cheap (Minutes)`,
+        badgeClass: `status-verified`,
+        summary: `Every newly authored physics problem and executable reference solution first undergoes single-program runtime execution and numerical fuzzing under a strict 0.5-second single-threaded BLAS budget. This stage eliminates syntax failures, dimensional mismatches, and fragile floating-point branches before expensive human or model audits run.`,
+        budget: `Minutes (0.5s single-threaded BLAS cap)`,
+        rigor: `Pre-requisite for L3 verification`,
+        criterion: `100% deterministic pass across nominal & fuzzed inputs`,
+        outcome: `Longitudinal blind-flash sheet halted at Fast-Prescreen; optical-parity pitch passed initial authoring checks.`
+      },
+      {
+        title: `Stage 02 — Conditioning Probes & Independent Representation Oracle (Gates G6, G8–G10, G3)`,
+        badge: `Cost Tier: Moderate to Expensive`,
+        badgeClass: `status-gold`,
+        summary: `Conditioning probes measure numerical stability (condition number κ), followed by coverage and grounding audits. Only after these pass does an independent physics-referee oracle verify the reference answer using a genuinely different mathematical representation agreeing within 0.1 × relative tolerance—upgrading rigor from shared-skeleton checks (L1) to independent representation (L3) and physical consistency checks such as sum rules, parity, or limiting cases (L4).`,
+        budget: `Minutes (κ & coverage) + Oracle build`,
+        rigor: `R3 Levels L3–L4 (0.1 × rtol + physical invariants)`,
+        criterion: `Independent representation agreement & physical law check`,
+        outcome: `Optical-parity pitch held here: author requested to rederive key independently against both blind-probe answers before expansion.`
+      },
+      {
+        title: `Stage 03 — Blind Shortcut Screen & Weak/Medium Probe Gate (Gate G4)`,
+        badge: `Cost Tier: Most Expensive`,
+        badgeClass: `status-warning`,
+        summary: `Only the raw problem statement and code template—with zero derivation steps and zero author notes—are sent to two independent weak/medium blind-probe models for a single pass with maxSteps: 3. Passing requires a strict 0% pass rate: neither probe may land within 1e-2 relative error on even a single test case. Any mutation after a failure forces a full G2 → G7 → G3 re-run.`,
+        budget: `Single pass, maxSteps: 3 across 2 probes`,
+        rigor: `Version-locked (no cross-version transfer)`,
+        criterion: `0 / N test cases solved within 1e-2 relative error`,
+        outcome: `Optical-parity pitch passed blind screen (0/2 matched key; 0/2 truncated). Longitudinal blind-flash sheet remains Not Known (blocked at prescreen).`
+      },
+      {
+        title: `Stage 04 — Frontier-Probe Escalation & Benchmark Deployment`,
+        badge: `Status: Gated Behind G0–G3 & G4`,
+        badgeClass: `status-unevaluated`,
+        summary: `Frontier reasoning models are invoked only after G0–G3 confirm reference integrity and G4 confirms that weak/medium probes cannot solve the task via shallow shortcuts. Escalating to frontier models on an unverified key wastes calibration compute and produces false failure signals—as demonstrated by CMT-Benchmark's 60% initial defect rate.`,
+        budget: `Multi-rollout (e.g., 5-run consistency)`,
+        rigor: `Consistency ≥4/5 runs + trajectory audit`,
+        criterion: `Verified reasoning failure vs. formatting/key artifact`,
+        outcome: `Optical-parity pitch, longitudinal blind-flash sheet, and Laurent-jet IBP tasks are all currently Unevaluated at frontier stage.`
+      }
+    ];
+
+    const LEVER_DETAILS = [
+      {
+        title: `Escalation (i): Non-Perturbative or Near-Singular Regime`,
+        body: `Shift problem parameters away from weak-coupling or well-conditioned limits into a non-perturbative or near-singular regime where naive Taylor expansions, unpivoted eliminations, or standard textbook approximations overflow or lose all significant digits. Solvers must switch to exact resummations, arbitrary-precision Laurent jets, or asymptotically matched expansions.`,
+        retest: `Mandatory Re-Verification: Re-run runtime/fuzz (G2 → G7), re-measure condition number κ (G6), and confirm independent representation oracle agreement (G3) before re-testing Blind-Solver Gate (G4).`
+      },
+      {
+        title: `Escalation (ii): Stokes Line / Exceptional Point / Avoided Crossing`,
+        body: `Place a control parameter across a Stokes line, non-Hermitian exceptional point, or avoided energy-level crossing so that naive analytic continuation or adiabatic tracking selects the wrong Riemann sheet or eigenstate branch. This defeats pattern-matched "recognition-then-formula" pipelines that ignore global phase or branch-cut topology.`,
+        retest: `Mandatory Re-Verification: Re-run runtime/fuzz (G2 → G7) and verify branch/sheet selection against the independent oracle (G3) plus L4 physical continuity checks before re-testing G4.`
+      },
+      {
+        title: `Escalation (iii): Hidden Sector Coupling (Parity, Sign, or Branch)`,
+        body: `Couple the target observable to a hidden symmetry sector—such as fermion-loop sign, chiral parity, gauge-sector residue, or sublattice imbalance—whose selection cannot be inferred locally and requires enforcing a global boundary or topological constraint. This directly blocks endpoint-state guessing and local-step shortcutting.`,
+        retest: `Mandatory Re-Verification: Confirm L4 physical consistency check (sector/parity/residue sign or sum rule) passes under G3 before re-testing Blind-Solver Gate (G4).`
+      }
+    ];
+
+    const RLAWM_SUBDOMAINS = [
+      { name: `Stat. Mech.`, rma: 28.2, rsa: 25.4, joint: 26.4, group: `cmt` },
+      { name: `Quantum`, rma: 19.7, rsa: 19.4, joint: 21.9, group: `quantum` },
+      { name: `Atomic`, rma: 18.2, rsa: 19.5, joint: 28.0, group: `quantum` },
+      { name: `E&M`, rma: 33.5, rsa: 37.3, joint: 42.7, group: `optics` },
+      { name: `Mechanics`, rma: 20.0, rsa: 17.2, joint: 20.5, group: `cmt` },
+      { name: `Optics`, rma: 36.1, rsa: 44.4, joint: 38.9, group: `optics` }
+    ];
+
+    function setCritPtMode(mode) {
+      const btnMap = {
+        challenge: 'btn-critpt-challenge',
+        cp_wo: 'btn-critpt-cp-wo',
+        cp_w: 'btn-critpt-cp-w'
+      };
+      Object.keys(btnMap).forEach(function (k) {
+        const el = document.getElementById(btnMap[k]);
+        if (el) el.classList.toggle('active', k === mode);
+      });
+      renderCritPtChart(mode);
+    }
+
+    function renderCritPtChart(mode) {
+      const svg = document.getElementById('critpt-svg');
+      if (!svg) return;
+      const dataset = CRITPT_DATA[mode] || CRITPT_DATA.challenge;
+      const rows = dataset.rows;
+      const width = 820;
+      const leftPad = 195;
+      const rightPad = 70;
+      const topPad = 24;
+      const rowH = 27;
+      const chartW = width - leftPad - rightPad;
+      const maxVal = 30;
+
+      let out = '';
+      // Gridlines 0 to 30 step 5
+      for (let tick = 0; tick <= maxVal; tick += 5) {
+        const x = leftPad + (tick / maxVal) * chartW;
+        out += `<line x1="${x.toFixed(1)}" y1="${topPad - 6}" x2="${x.toFixed(1)}" y2="${topPad + rows.length * rowH}" class="${tick === 0 ? 'svg-axis-line' : 'svg-gridline'}" />`;
+        out += `<text x="${x.toFixed(1)}" y="${topPad + rows.length * rowH + 18}" text-anchor="middle" class="svg-label">${tick}%</text>`;
+      }
+
+      rows.forEach(function (r, idx) {
+        const y = topPad + idx * rowH;
+        const barAvgW = (r.avg / maxVal) * chartW;
+        const barConsW = (r.cons / maxVal) * chartW;
+
+        out += `<text x="${leftPad - 10}" y="${y + 13}" text-anchor="end" class="svg-label-strong">${r.model}</text>`;
+        // Avg bar
+        out += `<rect x="${leftPad}" y="${y + 2}" width="${Math.max(barAvgW, 1.5).toFixed(1)}" height="9" rx="1.5" fill="var(--data-1)" />`;
+        // Consistency bar
+        out += `<rect x="${leftPad}" y="${y + 13}" width="${Math.max(barConsW, r.cons > 0 ? 1.5 : 0).toFixed(1)}" height="8" rx="1.5" fill="var(--data-2)" />`;
+
+        const labelX = leftPad + Math.max(barAvgW, barConsW) + 8;
+        out += `<text x="${labelX.toFixed(1)}" y="${y + 14}" class="svg-label">${r.avg.toFixed(1)}% / ${r.cons.toFixed(1)}%</text>`;
+      });
+
+      svg.innerHTML = out;
+    }
+
+    function selectStage(idx) {
+      for (let i = 0; i < 4; i++) {
+        const b = document.getElementById('stage-btn-' + i);
+        if (b) b.classList.toggle('active', i === idx);
+      }
+      const panel = document.getElementById('stage-detail-panel');
+      const d = STAGE_DETAILS[idx];
+      if (!panel || !d) return;
+      panel.innerHTML = `
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+          <h3 class="subhead" style="margin: 0;">${d.title}</h3>
+          <span class="status-badge ${d.badgeClass}">${d.badge}</span>
+        </div>
+        <p style="margin-bottom: 0;">${d.summary}</p>
+        <div class="meta-kv-grid">
+          <div class="meta-kv">
+            <div class="kv-label">Compute / Time Budget</div>
+            <div class="kv-val">${d.budget}</div>
+          </div>
+          <div class="meta-kv">
+            <div class="kv-label">Verification Rigor</div>
+            <div class="kv-val">${d.rigor}</div>
+          </div>
+          <div class="meta-kv">
+            <div class="kv-label">Pass / Gate Criterion</div>
+            <div class="kv-val">${d.criterion}</div>
+          </div>
+        </div>
+        <div style="font-size: 0.92rem;">
+          <strong style="color: var(--secondary);">Observed Outcome:</strong> ${d.outcome}
+        </div>
+      `;
+    }
+
+    function selectLever(idx) {
+      for (let i = 0; i < 3; i++) {
+        const b = document.getElementById('lever-' + i);
+        if (b) b.classList.toggle('active', i === idx);
+      }
+      const box = document.getElementById('lever-detail');
+      const l = LEVER_DETAILS[idx];
+      if (!box || !l) return;
+      box.innerHTML = `
+        <div class="aside-title">${l.title}</div>
+        <p style="margin-bottom: var(--space-sm); font-size: 0.94rem;">${l.body}</p>
+        <p style="margin-bottom: 0; font-size: 0.86rem; color: var(--on-surface-variant);"><strong>${l.retest}</strong></p>
+      `;
+    }
+
+    function setPaceView(view) {
+      const b1 = document.getElementById('btn-pace-summary');
+      const b2 = document.getElementById('btn-pace-recurrence');
+      if (b1) b1.classList.toggle('active', view === 'summary');
+      if (b2) b2.classList.toggle('active', view === 'recurrence');
+      renderPaceChart(view);
+    }
+
+    function renderPaceChart(view) {
+      const svg = document.getElementById('pace-svg');
+      const note = document.getElementById('pace-source-note');
+      if (!svg) return;
+      const width = 880;
+      const leftPad = 305;
+      const rightPad = 165;
+      const topPad = 28;
+      const rowH = 44;
+      const chartW = width - leftPad - rightPad;
+
+      let items = [];
+      if (view === 'summary') {
+        items = [
+          { label: `Formulation + Concept + Assumptions`, val: 68.9, range: `66.6% – 71.2% (3 models)`, color: `var(--data-4)` },
+          { label: `Gemini Formula-Applicability (Atomic)`, val: 27.5, range: `27.5%`, color: `var(--data-2)` },
+          { label: `GPT "Other" Category (Atomic)`, val: 24.1, range: `24.1%`, color: `var(--data-1)` },
+          { label: `Calculation & Algebra Slips`, val: 4.6, range: `3.6% – 5.6% (3 models)`, color: `var(--data-3)` },
+          { label: `True Failures in Cross-Domain Audit`, val: 21.0, range: `99 / 471 (21.0%)`, color: `var(--data-context)` }
+        ];
+        if (note) {
+          note.textContent = `Source: PACE Section 4 & 4.4. Bands show exact reported ranges across Gemini, GPT, and Kimi in atomic physics; individual unlisted sub-categories are omitted rather than interpolated.`;
+        }
+      } else {
+        items = [
+          { label: `PHYSICS External: Failure Occurrence`, val: 73.8, range: `73.8% (Gemini 3.7 Flash)`, color: `var(--data-1)` },
+          { label: `PHYSICS External: Broad Recurrence`, val: 79.2, range: `79.2%`, color: `var(--data-2)` },
+          { label: `PHYSICS External: Strict Recurrence`, val: 70.8, range: `70.8%`, color: `var(--data-3)` },
+          { label: `GPT Recurrence (GPT Atomic Seeds)`, val: 67.6, range: `67.6%`, color: `var(--data-1)` },
+          { label: `Atomic Overall Strict Recurrence`, val: 56.4, range: `56.4%`, color: `var(--data-4)` },
+          { label: `Kimi Recurrence (GPT Atomic Seeds)`, val: 48.7, range: `48.7%`, color: `var(--data-context)` }
+        ];
+        if (note) {
+          note.textContent = `Source: PACE Abstract & Table 4. Strict recurrence means the exact original reasoning mechanism reappears when the model fails a probe.`;
+        }
+      }
+
+      let out = '';
+      for (let tick = 0; tick <= 80; tick += 20) {
+        const x = leftPad + (tick / 80) * chartW;
+        out += `<line x1="${x.toFixed(1)}" y1="${topPad - 8}" x2="${x.toFixed(1)}" y2="${topPad + items.length * rowH - 8}" class="${tick === 0 ? 'svg-axis-line' : 'svg-gridline'}" />`;
+        out += `<text x="${x.toFixed(1)}" y="${topPad + items.length * rowH + 10}" text-anchor="middle" class="svg-label">${tick}%</text>`;
+      }
+
+      items.forEach(function (it, idx) {
+        const y = topPad + idx * rowH;
+        const w = (it.val / 80) * chartW;
+        out += `<text x="${leftPad - 12}" y="${y + 16}" text-anchor="end" class="svg-label-strong">${it.label}</text>`;
+        out += `<rect x="${leftPad}" y="${y + 3}" width="${w.toFixed(1)}" height="18" rx="2" fill="${it.color}" />`;
+        out += `<text x="${(leftPad + w + 8).toFixed(1)}" y="${y + 16}" class="svg-label">${it.range}</text>`;
+      });
+
+      svg.innerHTML = out;
+    }
+
+    function highlightDomain(dom) {
+      const btns = ['all', 'quantum', 'cmt', 'optics', 'astro'];
+      btns.forEach(function (d) {
+        const b = document.getElementById('dom-btn-' + d);
+        if (b) b.classList.toggle('active', d === dom);
+      });
+      const cards = ['quantum', 'cmt', 'optics', 'astro'];
+      cards.forEach(function (c) {
+        const el = document.getElementById('card-' + c);
+        if (el) el.classList.toggle('highlighted', dom !== 'all' && c === dom);
+      });
+      renderRlawmChart(dom);
+    }
+
+    function renderRlawmChart(activeDom) {
+      const svg = document.getElementById('rlawm-svg');
+      if (!svg) return;
+      const width = 820;
+      const leftPad = 60;
+      const rightPad = 24;
+      const topPad = 26;
+      const plotH = 225;
+      const plotW = width - leftPad - rightPad;
+      const maxVal = 50;
+      const groupW = plotW / RLAWM_SUBDOMAINS.length;
+
+      let out = '';
+      for (let tick = 0; tick <= maxVal; tick += 10) {
+        const y = topPad + plotH - (tick / maxVal) * plotH;
+        out += `<line x1="${leftPad}" y1="${y.toFixed(1)}" x2="${width - rightPad}" y2="${y.toFixed(1)}" class="${tick === 0 ? 'svg-axis-line' : 'svg-gridline'}" />`;
+        out += `<text x="${leftPad - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="svg-label">${tick}%</text>`;
+      }
+
+      RLAWM_SUBDOMAINS.forEach(function (d, idx) {
+        const gx = leftPad + idx * groupW + groupW * 0.16;
+        const barW = (groupW * 0.68) / 3;
+        const isMatch = activeDom === 'all' || activeDom === d.group;
+        const op = isMatch ? '1' : '0.32';
+
+        const vals = [
+          { v: d.rma, c: 'var(--data-context)' },
+          { v: d.rsa, c: 'var(--data-2)' },
+          { v: d.joint, c: 'var(--data-1)' }
+        ];
+
+        vals.forEach(function (item, bIdx) {
+          const bh = (item.v / maxVal) * plotH;
+          const bx = gx + bIdx * barW + bIdx * 2;
+          const by = topPad + plotH - bh;
+          out += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${(barW - 2).toFixed(1)}" height="${bh.toFixed(1)}" rx="1.5" fill="${item.c}" opacity="${op}" />`;
+          out += `<text x="${(bx + (barW - 2) / 2).toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" class="svg-label" opacity="${op}">${item.v.toFixed(1)}</text>`;
+        });
+
+        out += `<text x="${(leftPad + idx * groupW + groupW / 2).toFixed(1)}" y="${topPad + plotH + 20}" text-anchor="middle" class="svg-label-strong" opacity="${op}">${d.name}</text>`;
+      });
+
+      svg.innerHTML = out;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      renderCritPtChart('challenge');
+      selectStage(0);
+      selectLever(0);
+      renderPaceChart('summary');
+      renderRlawmChart('all');
+    });
+  </script>
+</body>
+</html>
