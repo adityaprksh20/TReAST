@@ -490,7 +490,6 @@
       width: 100%;
       height: auto;
       display: block;
-      overflow: visible;
     }
 
     /* Split layout for interactive explorers */
@@ -1249,8 +1248,9 @@
       const topPad = 14; 
       const leftPad = 340; 
       const rightPad = 360; 
-      const plotW = 320; 
+      const plotW = 360; 
       const svgW = leftPad + plotW + rightPad;
+      const svgH = topPad + data.rows.length * rowH + 28;
 
       let gridSvg = '';
       [0, 25, 50, 75, 100].forEach(function (tick) {
