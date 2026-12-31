@@ -490,6 +490,7 @@
       width: 100%;
       height: auto;
       display: block;
+      overflow: visible;
     }
 
     /* Split layout for interactive explorers */
@@ -1244,13 +1245,12 @@
       if (!data || !container) return;
       if (capEl) capEl.textContent = data.caption;
 
-      const rowH = 38;
-      const topPad = 14;
-      const leftPad = 290;
-      const rightPad = 215;
-      const plotW = 360;
+      const rowH = 38; 
+      const topPad = 14; 
+      const leftPad = 340; 
+      const rightPad = 360; 
+      const plotW = 320; 
       const svgW = leftPad + plotW + rightPad;
-      const svgH = topPad + data.rows.length * rowH + 28;
 
       let gridSvg = '';
       [0, 25, 50, 75, 100].forEach(function (tick) {
