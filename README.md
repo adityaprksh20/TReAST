@@ -1,16 +1,18 @@
-\# Adversarial Physics Task Curation: Pipeline Architecture, Observed Screening Outcomes &amp; Structural Bottlenecks 
+\# TReAST — Technical Research Analysis: Stress-Testing Physics Reasoning 
 
-A standalone technical research analysis of an adversarial pipeline for authoring, symbolically verifying, and blind-testing PhD-level theoretical physics problems—based strictly on internal stress-testing runs. 
+A standalone technical monograph and empirical audit examining why frontier reasoning models fail in graduate- and PhD-level theoretical physics—and why autonomous, machine-authored puzzles repeatedly collapse under blind screening. 
 
-## Scope &amp; Physics Domains 
-- \*\*Open Quantum Systems &amp; Non-Hermitian Dynamics:\*\* Slow-time dark-space accumulation, noise-destabilized non-Hermitian evolution, and Lindblad vs. effective-Hamiltonian validity breaks. 
-- \*\*Condensed Matter &amp; Topological Photonics:\*\* Quasi-adiabatic pumping, chiral/helical edge-mode unitarity, and non-equilibrium Fokker–Planck / Langevin dynamics. 
-- \*\*Nanophotonics &amp; Metamaterials:\*\* Hyperbolic metamaterial Green's-function response, high-$k$ resonance-cone regularization, and nonlocal breakdown of local effective-medium theory. 
-- \*\*Astrophysics:\*\* Non-LTE statistical equilibrium and radiative-transfer regime crossovers. 
+## Overview 
+Across external benchmark audits and 43 internal stress-testing iterations, raw symbolic manipulation is no longer the primary bottleneck. Models rarely fail on algebra; instead, they break during \*\*axiomatic world-model construction\*\*—dropping quiet-sector normalizations, misapplying boundary conditions, or reversing non-commuting limits—and then silently alter premises downstream to preserve local consistency. 
+This repository hosts the standalone interactive HTML report synthesizing external benchmark literature, our internal stress-testing ledger, and a 19-pattern taxonomy for designing fair, non-trivial physical-reality traps. 
 
-## Report Structure 
-1\. \*\*Pipeline Architecture:\*\* Strict separation of authoring, dual-oracle verification, and blind solving. 
-2\. \*\*Observed Screening Outcomes:\*\* Micro-pitch outcomes, verified reference evaluations, and unlogged domain scope. 
-3\. \*\*Anatomy of Tested Traps:\*\* Why low-dimensional matrices, single-pass integrals, and endpoint-algebraic observables collapse under blind probing. 
-4\. \*\*Structural Bottlenecks:\*\* Fast-prescreen token truncation, false-positive shortcut cues, and regime-crossover design constraints. 
-5\. \*\*Explicit Audit Boundary:\*\* Clear separation between established empirical outcomes and unlogged or unevaluated configurations.
+## What the Report Covers 
+1\. \*\*External Benchmark Synthesis\*\* - Consolidates empirical findings from \*PACE\*, \*Axiomatic World Modeling\*, \*OpenPhysics-Bench\*, \*CMT-Benchmark\*, \*CritPt\*, and \*Humanity's Last Exam\*. - Contrasts premise/conceptual modeling drift (66.6–71.2% of failures in cross-model audits) against algebraic slips (3.6–5.6%) and examines mechanism recurrence across re-probing. 
+2\. \*\*Plain-Language Verification Pipeline\*\* - Details a cheap-before-expensive verification workflow using schema/completeness checks, independent symbolic oracle verification, and tiered blind-solving screens. 
+3\. \*\*Empirical Ledger (43 Iterations)\*\* - Diagnoses why autonomous machine-authored stems stalled at blind screening (15–38 s collapses on low-dimensional reductions and shared-prior phrasing) compared to five validated baseline constructions. 
+4\. \*\*Five Validated Baseline Constructions\*\* - Covers integer quantum Hall ($\\nu = 2$) Floquet edge-hole coherence, Picard dark-space reduction, Stratonovich-to-Itô stochastic differential equations, and non-commuting limit obstructions across condensed matter, nanophotonics, open quantum systems, and quantum/atomic physics. 
+5\. \*\*19 Failure-Pattern Mechanisms &amp; Margin Simulator\*\* - Documents 19 physical-reality failure knobs (coupled fields, instrument physics, quiet-sector normalization, finite-size and winding-path accounting, subleading asymptotic constants) governed by single-reading fairness contracts and a \*\*10× tolerance-margin rule\*\*, accompanied by an interactive trap and margin simulator. 
+
+## Scope &amp; Editorial Standards 
+- \*\*Self-Contained:\*\* Written for external readers with plain-language gate descriptions and attributed benchmark citations. 
+- \*\*Vendor- &amp; Project-Neutral:\*\* Contains no internal project names, configuration versions, internal gate codes, or model brand names.
